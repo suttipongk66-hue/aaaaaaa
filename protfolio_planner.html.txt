@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องมือวางแผนพอร์ตลงทุน</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ใช้ฟอนต์ Inter (หรือฟอนต์ไทยที่ใกล้เคียงถ้าเบราว์เซอร์รองรับ) */
+        body {
+            font-family: 'Inter', 'Sarabun', sans-serif;
+            background-color: #f3f4f6; /* สีพื้นหลังเทาอ่อน */
+        }
+        /* ซ่อนลูกศรของ input type number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl p-6 md:p-10 transition-all duration-300">
+        
+        <!-- ส่วนหัว -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-blue-700">เครื่องมือวางแผนพอร์ตลงทุน</h1>
+            <p class="text-gray-600 mt-2">ตอบคำถามเพื่อค้นหาสัดส่วนการลงทุนที่เหมาะกับคุณ</p>
+        </div>
+
+        <!-- ส่วนของฟอร์ม (Q&A) -->
+        <div id="quiz-container">
+            <!-- Step 1: ข้อมูลส่วนตัว -->
+            <div id="step-1" class="step">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">ขั้นตอนที่ 1: ข้อมูลของคุณ</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label for="age" class="block text-sm font-medium text-gray-700 mb-1">อายุของคุณ (ปี)</label>
+                        <input type="number" id="age" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="เช่น 30">
+                    </div>
+                    <div>
+                        <label for="goal" class="block text-sm font-medium text-gray-700 mb-1">เป้าหมายหลักในการลงทุน</label>
+                        <select id="goal" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                            <option value="retirement">เพื่อการเกษียณ</option>
+                            <option value="house">เพื่อซื้อบ้าน/รถ</option>
+                            <option value="education">เพื่อการศึกษาบุตร</option>
+                            <option value="wealth">เพื่อสร้างความมั่งคั่ง</option>
+                            <option value="other">อื่นๆ</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="next-btn-1" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-200 mt-6 font-semibold">ถัดไป</button>
+            </div>
+
+            <!-- Step 2: การเงินและการออม -->
+            <div id="step-2" class="step hidden">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">ขั้นตอนที่ 2: การเงินและการออม</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label for="initial-investment" class="block text-sm font-medium text-gray-700 mb-1">เงินลงทุนเริ่มต้น (บาท)</label>
+                        <input type="number" id="initial-investment" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="เช่น 100,000">
+                    </div>
+                    <div>
+                        <label for="monthly-saving" class="block text-sm font-medium text-gray-700 mb-1">เงินออม/ลงทุนต่อเดือน (บาท)</label>
+                        <input type="number" id="monthly-saving" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="เช่น 5,000">
+                    </div>
+                </div>
+                <div class="flex space-x-4 mt-6">
+                    <button id="back-btn-1" class="w-1/2 bg-gray-300 text-gray-800 py-3 px-4 rounded-lg hover:bg-gray-400 transition duration-200 font-semibold">ย้อนกลับ</button>
+                    <button id="next-btn-2" class="w-1/2 bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-200 font-semibold">ถัดไป</button>
+                </div>
+            </div>
+
+            <!-- Step 3: ความเสี่ยงและระยะเวลา -->
+            <div id="step-3" class="step hidden">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">ขั้นตอนที่ 3: ความเสี่ยงและระยะเวลา</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label for="horizon" class="block text-sm font-medium text-gray-700 mb-1">ระยะเวลาลงทุนที่คาดหวัง (ปี)</label>
+                        <input type="number" id="horizon" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="เช่น 10">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">คุณรับความเสี่ยงได้มากน้อยเพียงใด</label>
+                        <select id="risk-tolerance" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                            <option value="low">ต่ำ (เน้นรักษาเงินต้น ขาดทุนได้เล็กน้อย)</option>
+                            <option value="medium">ปานกลาง (ยอมรับความผันผวนเพื่อผลตอบแทนที่ดีขึ้น)</option>
+                            <option value="high">สูง (มุ่งเน้นผลตอบแทนสูงสุด ยอมรับการขาดทุนสูงได้)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex space-x-4 mt-6">
+                    <button id="back-btn-2" class="w-1/2 bg-gray-300 text-gray-800 py-3 px-4 rounded-lg hover:bg-gray-400 transition duration-200 font-semibold">ย้อนกลับ</button>
+                    <button id="calculate-btn" class="w-1/2 bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition duration-200 font-semibold">คำนวณเลย</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ส่วนแสดงผลลัพธ์ -->
+        <div id="results-container" class="hidden">
+            <h2 class="text-2xl font-semibold mb-6 text-center text-gray-800">พอร์ตการลงทุนที่แนะนำสำหรับคุณ</h2>
+            
+            <!-- สรุปข้อมูล -->
+            <div class="bg-gray-100 p-4 rounded-lg mb-6">
+                <h3 class="font-semibold text-lg mb-2">ข้อมูลสรุปของคุณ:</h3>
+                <ul class="list-disc list-inside text-gray-700 space-y-1">
+                    <li id="summary-age-goal"></li>
+                    <li id="summary-horizon-risk"></li>
+                    <li id="summary-money"></li>
+                </ul>
+            </div>
+
+            <!-- กราฟแท่งแสดงสัดส่วน -->
+            <div class="space-y-3 mb-6">
+                <div class="w-full">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-base font-medium text-blue-700">หุ้น / ตราสารทุน</span>
+                        <span id="stocks-percent" class="text-sm font-medium text-blue-700">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-5">
+                        <div id="stocks-bar" class="bg-blue-600 h-5 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="w-full">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-base font-medium text-green-700">ตราสารหนี้</span>
+                        <span id="bonds-percent" class="text-sm font-medium text-green-700">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-5">
+                        <div id="bonds-bar" class="bg-green-600 h-5 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="w-full">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-base font-medium text-gray-700">สินทรัพย์ทางเลือก / เงินสด</span>
+                        <span id="others-percent" class="text-sm font-medium text-gray-700">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-5">
+                        <div id="others-bar" class="bg-gray-500 h-5 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- คำอธิบาย -->
+            <p id="result-description" class="text-gray-700 mb-6 p-4 bg-blue-50 rounded-lg"></p>
+
+            <!-- ✨ Gemini API Feature (ส่วนที่เพิ่มใหม่) -->
+            <!-- Removed Gemini HTML section -->
+            
+            <!-- คำเตือน -->
+            <div class="mt-6 p-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 rounded-lg">
+                <p class="font-bold">ข้อจำกัดความรับผิดชอบ:</p>
+                <p class="text-sm">นี่เป็นเพียงโมเดลแนะนำเบื้องต้น ไม่ใช่คำแนะนำทางการเงิน การลงทุนมีความเสี่ยง โปรดศึกษาข้อมูลเพิ่มเติมและพิจารณาปรึกษาผู้เชี่ยวชาญด้านการเงินก่อนตัดสินใจลงทุนจริง</p>
+            </div>
+            
+            <button id="restart-btn" class="w-full bg-gray-500 text-white py-3 px-4 rounded-lg hover:bg-gray-600 transition duration-200 mt-6 font-semibold">เริ่มต้นใหม่</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ดึง Element ต่างๆ
+            // ... existing elements ...
+            const steps = document.querySelectorAll('.step');
+            const quizContainer = document.getElementById('quiz-container');
+            const resultsContainer = document.getElementById('results-container');
+            
+            const nextBtn1 = document.getElementById('next-btn-1');
+            const nextBtn2 = document.getElementById('next-btn-2');
+            const backBtn1 = document.getElementById('back-btn-1');
+            const backBtn2 = document.getElementById('back-btn-2');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const restartBtn = document.getElementById('restart-btn');
+
+            // --- ส่วนที่เพิ่มใหม่สำหรับ Gemini ---
+            // Removed Gemini JS variables
+
+            // ตัวแปรสำหรับเก็บข้อมูลส่งให้ Gemini
+            // Removed currentInputs and currentAllocation
+            
+            // --- ❗️❗️ สำคัญ: ใส่ API Key ของคุณที่นี่ ❗️❗️ ---
+            // Removed apiKey variable
+            // ------------------------------------------
+
+            // ฟังก์ชันแสดง Step
+            function showStep(stepNumber) {
+                steps.forEach((step, index) => {
+                    if (index + 1 === stepNumber) {
+                        step.classList.remove('hidden');
+                    } else {
+                        step.classList.add('hidden');
+                    }
+                });
+            }
+
+            // Event Listeners สำหรับปุ่ม
+            nextBtn1.addEventListener('click', () => showStep(2));
+            backBtn1.addEventListener('click', () => showStep(1));
+            nextBtn2.addEventListener('click', () => showStep(3));
+            backBtn2.addEventListener('click', () => showStep(2));
+            
+            restartBtn.addEventListener('click', () => {
+                // Reset form values (optional)
+                document.getElementById('age').value = '';
+                document.getElementById('initial-investment').value = '';
+                document.getElementById('monthly-saving').value = '';
+                document.getElementById('horizon').value = '';
+                // Show quiz, hide results
+                resultsContainer.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+                // geminiFeature.classList.add('hidden'); // ซ่อนฟีเจอร์ AI ตอนเริ่มต้นใหม่
+                showStep(1);
+            });
+
+            // Event Listener สำหรับปุ่มคำนวณ
+            calculateBtn.addEventListener('click', () => {
+                // 1. อ่านค่าจากฟอร์ม
+                const age = parseInt(document.getElementById('age').value) || 0;
+                const goal = document.getElementById('goal').selectedOptions[0].text;
+                const initialInvestment = parseInt(document.getElementById('initial-investment').value) || 0;
+                const monthlySaving = parseInt(document.getElementById('monthly-saving').value) || 0;
+                const horizon = parseInt(document.getElementById('horizon').value) || 0;
+                const riskTolerance = document.getElementById('risk-tolerance').value;
+                const riskToleranceText = document.getElementById('risk-tolerance').selectedOptions[0].text;
+                
+                // 2. ตรวจสอบค่า (Validation)
+                if (age <= 0 || horizon <= 0) {
+                    // ใช้ modal ที่สวยงามแทน alert
+                    showSimpleModal('กรุณากรอกข้อมูล "อายุ" และ "ระยะเวลาลงทุน" ให้ถูกต้อง (ต้องมากกว่า 0)');
+                    return;
+                }
+
+                // 2.5 เก็บข้อมูลสำหรับ Gemini (เพิ่มส่วนนี้)
+                // Removed currentInputs assignment
+
+                // 3. คำนวณสัดส่วนพอร์ต (Logic การเงิน)
+                const allocation = getPortfolioAllocation(riskTolerance, horizon, age);
+                // currentAllocation = allocation; // เก็บสัดส่วนไว้ (เพิ่มส่วนนี้)
+
+                // 4. แสดงผลสรุป
+                document.getElementById('summary-age-goal').textContent = `อายุ: ${age} ปี, เป้าหมาย: ${goal}`;
+                document.getElementById('summary-horizon-risk').textContent = `ระยะเวลาลงทุน: ${horizon} ปี, ความเสี่ยง: ${riskToleranceText}`;
+                document.getElementById('summary-money').textContent = `เงินเริ่มต้น: ${initialInvestment.toLocaleString()} บาท, ออมต่อเดือน: ${monthlySaving.toLocaleString()} บาท`;
+
+                // 5. แสดงผลลัพธ์ (กราฟแท่ง)
+                document.getElementById('stocks-percent').textContent = `${allocation.stocks}%`;
+                document.getElementById('bonds-percent').textContent = `${allocation.bonds}%`;
+                document.getElementById('others-percent').textContent = `${allocation.others}%`;
+
+                // ใช้ setTimeout เพื่อให้มี animation
+                setTimeout(() => {
+                    document.getElementById('stocks-bar').style.width = `${allocation.stocks}%`;
+                    document.getElementById('bonds-bar').style.width = `${allocation.bonds}%`;
+                    document.getElementById('others-bar').style.width = `${allocation.others}%`;
+                }, 100);
+
+                // 6. แสดงคำอธิบาย
+                document.getElementById('result-description').textContent = allocation.description;
+
+                // 7. ซ่อนฟอร์ม, แสดงผลลัพธ์
+                quizContainer.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+                
+                // 8. แสดงฟีเจอร์ Gemini และรีเซ็ตค่า (เพิ่มส่วนนี้)
+                // Removed Gemini feature show/reset logic
+            });
+
+            // --- Logic หลักในการจัดพอร์ต (Financial Planning Logic) ---
+            function getPortfolioAllocation(risk, horizon, age) {
+                let stocks = 0;
+                let bonds = 0;
+                let others = 0; // 'others' ในที่นี้หมายถึง เงินสด, สินทรัพย์สภาพคล่อง, หรือสินทรัพย์ทางเลือก
+                let description = "";
+
+                // ตรรกะนี้เป็นเพียง "โมเดลอย่างง่าย"
+                if (risk === 'low' || horizon <= 2) {
+                    // เน้นปลอดภัยสุดๆ หรือระยะสั้นมาก
+                    stocks = 15;
+                    bonds = 55;
+                    others = 30;
+                    description = "พอร์ตของคุณเน้นการรักษาเงินต้นเป็นหลัก เหมาะสำหรับผู้ที่รับความเสี่ยงได้ต่ำมาก หรือมีระยะเวลาลงทุนสั้น สัดส่วนใหญ่จึงอยู่ในตราสารหนี้และสินทรัพย์สภาพคล่อง";
+                } else if (risk === 'medium') {
+                    if (horizon <= 5) {
+                        // ปานกลาง - สั้น
+                        stocks = 40;
+                        bonds = 40;
+                        others = 20;
+                        description = "พอร์ตสมดุลระยะสั้น-กลาง ผสมผสานระหว่างการเติบโตและความมั่นคง เหมาะสำหรับผู้ที่รับความเสี่ยงได้ปานกลางและมีเวลาลงทุนไม่นานนัก";
+                    } else if (horizon <= 10) {
+                        // ปานกลาง - กลาง
+                        stocks = 55;
+                        bonds = 35;
+                        others = 10;
+                        description = "พอร์ตสมดุลที่เน้นการเติบโต เหมาะสำหรับผู้รับความเสี่ยงได้ปานกลางและมีระยะเวลาลงทุนพอสมควร เพื่อสร้างผลตอบแทนที่ดีในระยะกลาง";
+                    } else {
+                        // ปานกลาง - ยาว (เช่น อายุยังน้อย)
+                        stocks = 65;
+                        bonds = 25;
+                        others = 10;
+                        description = "พอร์ตผสมผสานที่เน้นการเติบโตในระยะยาว เหมาะสำหรับผู้ที่รับความเสี่ยงได้ปานกลางและมีเวลาลงทุนอีกนาน (เช่น วางแผนเกษียณ)";
+                    }
+                } else if (risk === 'high') {
+                    if (horizon <= 5) {
+                        // สูง - สั้น (เสี่ยงมาก)
+                        stocks = 70;
+                        bonds = 20;
+                        others = 10;
+                        description = "พอร์ตเน้นการเติบโตสูงในระยะสั้น มีความผันผวนสูงมาก เหมาะสำหรับผู้ที่เข้าใจและยอมรับความเสี่ยงได้สูงจริงๆ และมีเป้าหมายชัดเจน";
+                    } else if (horizon <= 15) {
+                        // สูง - กลาง
+                        stocks = 80;
+                        bonds = 15;
+                        others = 5;
+                        description = "พอร์ตเน้นการเติบโตสูงสุดในระยะกลางถึงยาว เหมาะสำหรับผู้ที่รับความเสี่ยงได้สูง และมีเวลาให้เงินทำงานและเติบโตผ่านความผันผวน";
+                    } else {
+                        // สูง - ยาว (aggressive)
+                        stocks = 90;
+                        bonds = 5;
+                        others = 5;
+                        description = "พอร์ตเน้นการเติบโตสูงสุดระยะยาว (Aggressive Growth) เหมาะสำหรับผู้มีเวลาลงทุนนานมาก (เช่น อายุน้อย) และรับความผันผวนสูงได้ เพื่อโอกาสสร้างผลตอบแทนสูงสุด";
+                    }
+                }
+
+                // ปรับสัดส่วนตามอายุ (กฎง่ายๆ: 110 - อายุ = % หุ้น)
+                // นำมาใช้เป็น "เพดาน" ของสัดส่วนหุ้น
+                let maxStocksByAge = 110 - age;
+                if (stocks > maxStocksByAge) {
+                    let adjustment = stocks - maxStocksByAge;
+                    stocks = maxStocksByAge;
+                    // โยกส่วนต่างไปที่ bonds
+                    bonds = bonds + adjustment;
+                    
+                    // ปรับคำอธิบาย
+                    description += ` (มีการปรับลดสัดส่วนหุ้นลงเล็กน้อยเพื่อให้สอดคล้องกับอายุของคุณ)`;
+                }
+                
+                // ตรวจสอบให้แน่ใจว่ารวมกันได้ 100
+                const total = stocks + bonds + others;
+                if (total !== 100) {
+                    // ถ้าคำนวณพลาด ให้ปรับที่ others (ซึ่งมักเป็น cash/liquid)
+                    others = 100 - stocks - bonds;
+                }
+
+                return {
+                    stocks: stocks,
+                    bonds: bonds,
+                    others: others,
+                    description: description
+                };
+            }
+            
+            // --- ฟังก์ชันสำหรับสร้าง Modal (แทน alert) ---
+            function showSimpleModal(message) {
+                // ลบ Modal เก่า ถ้ามี
+                const oldModal = document.getElementById('simple-modal');
+                if (oldModal) {
+                    oldModal.remove();
+                }
+
+                // สร้าง Modal HTML
+                const modal = document.createElement('div');
+                modal.id = 'simple-modal';
+                modal.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center z-50 p-4';
+                
+                modal.innerHTML = `
+                    <div class="relative mx-auto p-6 border w-full max-w-md shadow-lg rounded-xl bg-white">
+                        <div class="mt-3 text-center">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">ข้อความแจ้งเตือน</h3>
+                            <div class="mt-2 px-7 py-3">
+                                <p class="text-sm text-gray-500" style="white-space: pre-wrap;">${message}</p>
+                            </div>
+                            <div class="items-center px-4 py-3">
+                                <button id="modal-close-btn" class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    ตกลง
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // เพิ่ม Modal เข้าไปใน body
+                document.body.appendChild(modal);
+
+                // เพิ่ม Event Listener ให้ปุ่มปิด
+                document.getElementById('modal-close-btn').addEventListener('click', () => {
+                    modal.remove();
+                });
+            }
+
+            // --- ส่วนของ Gemini API (เพิ่มใหม่ทั้งหมด) ---
+            
+            // Removed geminiBtn click listener
+            // Removed callGeminiAPI function
+            // Removed fetchWithRetry function
+        });
+    </script>
+</body>
+</html>
